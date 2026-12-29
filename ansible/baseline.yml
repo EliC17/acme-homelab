@@ -1,0 +1,27 @@
+---
+- name: Baseline Acme Corp Linux Servers
+  hosts: app_servers
+  become: true
+  tasks:
+    - name: Update apt cache and upgrade packages
+      apt:
+        update_cache: true
+        upgrade: dist
+
+    - name: Install guest agent, utilities and Docker
+      apt:
+        name: [qemu-guest-agent, curl, git, docker.io, docker-compose-v2]
+        state: present
+
+    - name: Enable guest agent and Docker
+      systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop: [qemu-guest-agent, docker]
+
+    - name: Add opsadmin to docker group
+      user:
+        name: opsadmin
+        groups: docker
+        append: true
