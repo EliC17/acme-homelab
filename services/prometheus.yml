@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: acme-linux-servers
+    static_configs:
+      - targets:
+          - 10.10.10.20:9100
+          - 10.10.10.30:9100
+          - 10.10.10.40:9100
