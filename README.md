@@ -50,7 +50,7 @@ The lab sits behind an OPNsense firewall on an isolated Proxmox bridge (`vmbr1`,
 2. Create fw01 with VirtIO NICs: `net0` on `vmbr0` (WAN, `vtnet0`) and `net1` on `vmbr1` (LAN, `vtnet1`). Leave VLAN tags blank.
 3. Install OPNsense to disk, then eject the ISO. Set LAN to `10.10.10.1/24` with DHCP.
 4. Untick **Block private networks** on WAN.
-5. Add VLAN 20 (Endpoints, `10.10.20.1/24`) and give it a DHCP range with Dnsmasq or Kea.
+5. Add VLAN 20 (Endpoints, `10.10.20.1/24`) and give it a DHCP range with Dnsmasq.
 6. Create alias `RFC1918_Private` (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`).
 7. Add inbound rules in this order:
 
@@ -153,18 +153,11 @@ The stack in `~/acme-iac/aws` targets `ap-southeast-2`. It defines a VPC (`172.1
 | Windows installer showed no disk | No VirtIO storage driver | Load `vioscsi` |
 | `realm discover` failed on Mint | `.local` treated as multicast DNS | `systemd-resolved` drop-in (below) |
 | Proxmox `apt update` errors | Enterprise repos without subscription, DNS failure | Enable the no-subscription repo and set host DNS |
-| OpenTofu install ran HTML | Shortened download URL | Use the full `get.opentofu.org` script URL |
 | `tofu apply` timed out | Firewall blocked ops01 to Proxmox | Add the port 8006 pass rule above the block |
 | Apply hung on “Still creating” | No guest agent in template | `agent { enabled = false }`, then import VM 201 |
 | Ansible `six.moves` error | Old Ansible against Python 3.12 | Upgrade from `ppa:ansible/ansible` |
-| Internal site unreachable | Short name used, and Pi-hole lacked the record | Use the full name and add it to Pi-hole |
-| CI checkout failed | Job network could not resolve `gitea` | Clone from `10.10.10.30:3000` |
-| CI looked for `hashicorp/proxmox` | `versions.tf` not committed | Commit `versions.tf` |
-| Duplicate resource or provider errors | Blocks defined twice | Keep one of each |
 | SSH to mon01 kept asking for password | Key or `sshd` settings | Recheck the key and `sshd_config.d` (resolved by adding the key) |
 | dc01 and ops01 missing from Wazuh | `siem01` did not resolve | DNS A record, and `/etc/hosts` on Linux |
-| `lab-up` syntax error | `<ID>` placeholders left in script | Substitute IDs from `qm list` and `pct list` |
-| AWS CLI zip corrupt | Shortened download URL | Used the apt package (v1) |
 
 The Mint DNS fix goes in `/etc/systemd/resolved.conf.d/ad.conf`, followed by `sudo systemctl restart systemd-resolved`:
 
