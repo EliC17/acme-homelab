@@ -175,24 +175,9 @@ Domains=~corp.acme.local
 MulticastDNS=no
 ```
 
-## Build log from my notes
-
-1. **Network:** created `vmbr1`, deployed OPNsense, added LAN DHCP, VLAN 20 (`10.10.20.100-200`) and the firewall rules.
-2. **Remote access:** set up mon01 with Tailscale. It was using the home router for DNS instead of OPNsense. Then reached OPNsense from the home PC.
-3. **Domain:** installed Windows Server 2022 Evaluation, loaded the storage driver, set the static IP and name, promoted dc01 and pointed DHCP DNS at it.
-4. **Workstation:** joined Linux Mint on VLAN 20. The test user logged in, and pings to dc01 and Google succeeded.
-5. **IaC:** created the Terraform user and API token, built the cloud-init template, scripted VM creation and ran the Ansible baseline.
-6. **Git and CI:** deployed Gitea and Nginx Proxy Manager, created `acme-iac` and the runner. The first commit needed the full `git.corp.acme.local` address. Both validation jobs passed.
-7. **Monitoring:** added Prometheus and Grafana to mon01, after giving ops01 SSH key access.
-8. **SIEM:** built siem01, enrolled dc01 and the Linux agents, and added the `siem01` DNS record and hosts entry.
-9. **Operations:** added `lab-up` and `lab-down`.
-10. **AWS:** created a free tier account, an IAM user for Terraform and a CLI key, then applied the stack, which created the S3 bucket and backup user.
-
 ## Current state and next steps
 
 **Confirmed working:** network and VLANs, AD domain, OpenTofu and Ansible, Gitea with both CI jobs passing, and Wazuh agents on dc01, app01 and ops01.
-
-**Also confirmed in my notes:** AD user login on ws01, Grafana reading from Prometheus, and the AWS deployment.
 
 ### Next steps
 
@@ -200,19 +185,10 @@ MulticastDNS=no
 
 * [ ] Move the billing email into an ignored `.tfvars` file before committing `aws/`
 * [ ] Automate Gitea backups to S3 (draft playbook in the code tab)
-* [ ] Optional: Uptime Kuma, Gitea LDAP login, AWS Systems Manager hybrid activation
 
 ### Security follow-ups
 
-- [ ] **Urgent:** delete and replace both AWS access keys that were written into the notes, then check IAM users and billing for anything unexpected
-- [ ] If the repo was pushed to GitHub, check `wazuh-agent.yml` for a committed token
-
-* [ ] Revoke the Wazuh enrollment tokens that were pasted into the chat, and remove any copy from `wazuh-agent.yml` and Git history
-* [ ] Change the Grafana password if the sample one from the chat was used
 * [ ] Narrow the `terraform-iac` IAM user from AdministratorAccess, and the Proxmox token from PVEAdmin
 * [ ] Remember that Terraform state holds the backup user’s secret key, so keep it out of Git
-* [ ] Replace `git config credential.helper store`, if used, as it saves the password in plain text
 
-### Shutdown and startup
 
-Use **Shutdown**, not Stop. Shut down workstations and servers first, then dc01, then fw01. Start in reverse: fw01, dc01, then the rest.
